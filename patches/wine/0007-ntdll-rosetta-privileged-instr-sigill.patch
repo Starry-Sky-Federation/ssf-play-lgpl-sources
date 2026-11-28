@@ -1,0 +1,26 @@
+Subject: ntdll: map privileged instructions under Rosetta SIGILL to EXCEPTION_PRIV_INSTRUCTION
+Origin: written for SSF Play (not from upstream). Marked "ssfplay-patch" in the source comment.
+Date-of-change: 2026-11-28
+Files: dlls/ntdll/unix/signal_x86_64.c
+Change: on x86_64 hardware, executing a privileged instruction in user mode (such as `mov rax, dr0`, opcode
+        `0f 21 c0`) raises #GP (`TRAP_x86_PROTFLT`), which Wine's `segv_handler` inspects with
+        `is_privileged_instr()` and reports as `EXCEPTION_PRIV_INSTRUCTION` (`0xC0000096`). Under Rosetta 2
+        on Apple Silicon, the same instruction raises `SIGILL` with `TRAP_x86_PRIVINFLT`, which Wine
+        previously reported unconditionally as `EXCEPTION_ILLEGAL_INSTRUCTION` (`0xC000001D`). Programs whose
+        exception handlers rely on `0xC0000096` (such as Call of Duty: Black Ops Cold War) crashed at start-up.
+        Under `#ifdef __APPLE__`, check `is_privileged_instr()` in the `TRAP_x86_PRIVINFLT` branch before
+        falling back to `EXCEPTION_ILLEGAL_INSTRUCTION`.
+License: LGPL-2.1-or-later, same as Wine.
+---
+
+--- a/dlls/ntdll/unix/signal_x86_64.c
++++ b/dlls/ntdll/unix/signal_x86_64.c
+@@ -2518,6 +2518,8 @@ static void segv_handler( int signal, siginfo_t *siginfo, void *sigcontext )
+         if (handle_cet_nop( ucontext, &context.c )) return;
+         /* CW HACK 23427 */
+         if (emulate_xgetbv( ucontext, &context.c )) return;
++        /* ssfplay-patch: Rosetta 2 delivers privileged instructions (e.g. mov reg, dr0) as TRAP_x86_PRIVINFLT */
++        if ((rec.ExceptionCode = is_privileged_instr( &context.c ))) break;
+ #endif
+         rec.ExceptionCode = EXCEPTION_ILLEGAL_INSTRUCTION;
+         break;
