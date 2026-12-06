@@ -53,6 +53,7 @@ BUILD="$WORK/build"
 SRC="$BUILD/src"
 OBJ="$BUILD/wine-build"
 DEST="$BUILD/wine"
+GST="$BUILD/gst"
 MP="$WORK/macports"
 TC="$MP/libexec/llvm-mingw"   # PE cross-compiler, installed by the llvm-mingw port
 CX_VER="${CX_VER:-26.3.0}"
@@ -101,6 +102,12 @@ fi
 #   is requested explicitly with -arch x86_64.
 # - PATH: llvm-mingw first (PE side), then the MacPorts tools (bison, flex, pkg-config), then the system.
 xbuild() {
+  local gst_inc="" gst_lib="" gst_pc=""
+  if [ -f "$GST/lib/pkgconfig/gstreamer-1.0.pc" ]; then
+    gst_inc="-I$GST/include"
+    gst_lib="-L$GST/lib"
+    gst_pc="$GST/lib/pkgconfig:"
+  fi
   /usr/bin/env -i \
     HOME="$HOME" USER="${USER:-$(/usr/bin/id -un)}" LOGNAME="${USER:-$(/usr/bin/id -un)}" \
     TERM="${TERM:-xterm-256color}" \
@@ -108,11 +115,11 @@ xbuild() {
     MACOSX_DEPLOYMENT_TARGET=14.0 \
     CC="/usr/bin/clang -arch x86_64" \
     CXX="/usr/bin/clang++ -arch x86_64" \
-    CFLAGS="-O2 -I$MP/include $PATHMAP" \
-    CXXFLAGS="-O2 -I$MP/include $PATHMAP" \
-    LDFLAGS="-L$MP/lib" \
+    CFLAGS="-O2 ${gst_inc} -I$MP/include $PATHMAP" \
+    CXXFLAGS="-O2 ${gst_inc} -I$MP/include $PATHMAP" \
+    LDFLAGS="${gst_lib} -L$MP/lib" \
     PKG_CONFIG="$MP/bin/pkg-config" \
-    PKG_CONFIG_PATH="$MP/lib/pkgconfig:$MP/share/pkgconfig" \
+    PKG_CONFIG_PATH="${gst_pc}$MP/lib/pkgconfig:$MP/share/pkgconfig" \
     CROSSCFLAGS="-O2 $PATHMAP" \
     "$@"
 }
@@ -210,6 +217,10 @@ do_configure() {
   # runtime ships no MoltenVK (patch 0002 makes that configuration compile); the other --without
   # flags disable Linux-only or unused back ends, so that the result does not depend on what
   # happens to be installed.
+  local gst_flag="--without-gstreamer"
+  if [ -f "$GST/lib/pkgconfig/gstreamer-1.0.pc" ]; then
+    gst_flag="--with-gstreamer"
+  fi
   ( cd "$OBJ" && xbuild "$WINE_SRC/configure" \
       --prefix="$PREFIX" \
       --build=x86_64-apple-darwin27 \
@@ -218,7 +229,7 @@ do_configure() {
       --with-mingw="$TC/bin/clang" \
       --without-vulkan \
       --without-alsa --without-capi --without-dbus --without-ffmpeg \
-      --without-fontconfig --without-gphoto --without-gssapi --without-gstreamer \
+      --without-fontconfig --without-gphoto --without-gssapi "$gst_flag" \
       --without-krb5 --without-netapi --without-opengl --without-oss \
       --without-pulse --without-sane --without-udev --without-usb \
       --without-v4l2 --without-wayland --without-x )

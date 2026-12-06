@@ -49,3 +49,11 @@ Applied with `git apply` to the official MacPorts ports tree in `work/build/macp
 `scripts/setup-macports.sh` applies it in the `ports` stage and again in the `update` stage, because cloning or updating the ports tree drops local changes.
 
 One more change to third-party code is not kept as a patch file: the `conf` stage of `scripts/setup-macports.sh` edits one line of the installed MacPorts (`portconfigure.tcl`) so that the configured developer directory is used instead of the Command Line Tools. The comments in that script give the reason.
+
+## `gstreamer/`
+
+Applied with `patch -p1` to `sources/glib` of `crossover-sources-26.3.0.tar.gz` (GLib 2.78.0) by `scripts/build-gstreamer.sh`.
+
+| File | Origin | What it changes | Licence |
+|---|---|---|---|
+| `0001-glib-python312-no-distutils.patch` | Original work of this project. | Python 3.12 removed the stdlib `distutils` module, which GLib 2.78.0's build-time `gdbus-codegen` tool (`gio/gdbus-2.0/codegen/utils.py`) still imports to sort version strings. Replaces `distutils.version.LooseVersion` with a numeric/text split tuple using `re`. Build-time code generator only; no runtime change. | LGPL-2.1-or-later, as a derivative of GLib |

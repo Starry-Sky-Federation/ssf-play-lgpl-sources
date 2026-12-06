@@ -1,0 +1,30 @@
+From: eztakesin <qwquq@proton.me>
+Date: 2026-12-06
+Subject: [PATCH] gdbus-codegen: avoid removed distutils.version.LooseVersion on Python 3.12+
+
+Python 3.12 removed the stdlib distutils module. GLib 2.78.0's build-time
+gdbus-codegen tool still imports distutils.version.LooseVersion to sort
+annotations by version string. Replace it with a natural numeric/text split
+tuple using the stdlib re module.
+
+Origin: Original work of this project (build-time codegen compatibility fix).
+Licence: LGPL-2.1-or-later, as a derivative of GLib.
+
+--- a/gio/gdbus-2.0/codegen/utils.py
++++ b/gio/gdbus-2.0/codegen/utils.py
+@@ -19,8 +19,8 @@
+ #
+ # Author: David Zeuthen <davidz@redhat.com>
+ 
+-import distutils.version
+ import os
++import re
+ import sys
+ 
+ 
+@@ -166,4 +166,4 @@
+         v = str(key[0])
+     else:
+         v = "0"
+-    return (distutils.version.LooseVersion(v), key[1])
++    return (tuple(int(x) if x.isdigit() else x for x in re.split(r"([0-9]+)", v)), key[1])

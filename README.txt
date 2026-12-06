@@ -1,27 +1,31 @@
-SSF Play 1.4.0: patches and build scripts of the LGPL components
+SSF Play 1.4.1: patches and build scripts of the LGPL components
 
-The SSF Play runtime contains Wine and DXMT, both under the GNU Lesser General Public License, version 2.1
-or later, and several libraries under the LGPL that are built with MacPorts. This archive holds what
-SSF Play adds to their upstream sources, and the scripts that build them:
+The SSF Play runtime contains Wine, DXMT, GLib and minimal GStreamer (all under the GNU Lesser General Public
+License, version 2.1 or later), and several libraries under the LGPL that are built with MacPorts. This archive
+holds what SSF Play adds to their upstream sources, and the scripts that build them:
 
   patches/wine/               the patches to Wine; patches/wine/series gives the order
+  patches/gstreamer/          build-time Python 3.12+ compatibility patch to GLib's gdbus-codegen
   patches/macports/           the patch to the MacPorts ports tree
   patches/README.md           origin, author and licence of every patch
   scripts/setup-macports.sh   builds the libraries Wine uses, as x86_64, in a MacPorts of its own
+  scripts/build-gstreamer.sh  builds minimal LGPL x86_64 GLib 2.78.0 and GStreamer 1.24.4 (with macOS applemedia)
   scripts/build-wine.sh       fetches the Wine sources, applies the patches, builds and installs Wine
   scripts/build-dxmt.sh       builds DXMT and the LLVM libraries it links, from unchanged upstream sources
   THIRD_PARTY_LICENSES.md     every component of the runtime, its licence, and where its source is
-  LICENSE                     the licence of the three scripts and of this file (MIT)
+  LICENSE                     the licence of the four scripts and of this file (MIT)
 
 The upstream sources, in the same place as this archive:
   https://play.ssf.network/source/crossover-sources-26.3.0.tar.gz
-      Wine as published by CodeWeavers for CrossOver 26.3.0, unchanged; build-wine.sh checks its sha256
+      Wine, GLib 2.78.0 and GStreamer 1.24.4 as published by CodeWeavers for CrossOver 26.3.0, unchanged;
+      build-wine.sh checks its sha256
   https://play.ssf.network/source/dxmt-v0.80-247-gfb45156-src.tar.gz
       DXMT with its submodules, unchanged; SOURCE.txt in it names the commits
 The source archives of the MacPorts libraries are named, with sha256 and download addresses, in
 share/licenses/BUNDLED-PORTS.txt of every runtime, next to the commits of the ports trees that they were
-built from. The files of this archive are also at
-  https://github.com/Starry-Sky-Federation/ssf-play-lgpl-sources   (tag v1.4.0)
+built from. GLib's two small subprojects (pcre2 10.42 and gvdb commit 0854af0fdb6d527a8d1999835ac2c5059976c210)
+are listed with their URLs and checksums in THIRD_PARTY_LICENSES.md. The files of this archive are also at
+  https://github.com/Starry-Sky-Federation/ssf-play-lgpl-sources   (tag v1.4.1)
 
 Building
   You need an Apple Silicon Mac with Rosetta 2, a full Xcode with its Metal toolchain, and meson, ninja and
@@ -29,9 +33,11 @@ Building
     export SSFPLAY_WORK=/Users/Shared/ssf-play-build    # a work directory outside the home directory
     bash scripts/setup-macports.sh bootstrap
     bash scripts/setup-macports.sh deps
+    bash scripts/build-wine.sh fetch
+    bash scripts/build-gstreamer.sh all
     bash scripts/build-wine.sh all
     bash scripts/build-dxmt.sh all
-  The results are build/wine and build/dxmt in the work directory; the libraries are in macports/lib there.
+  The results are build/gst, build/wine and build/dxmt in the work directory; the libraries are in macports/lib there.
 
 Using your own build in an installed runtime
   The runtime is the folder ~/Library/Application Support/SSF Play/wine. It is outside the app bundles, so
