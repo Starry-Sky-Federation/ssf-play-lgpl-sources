@@ -1,4 +1,4 @@
-SSF Play 1.4.1: patches and build scripts of the LGPL components
+SSF Play 1.4.2: patches and build scripts of the LGPL components
 
 The SSF Play runtime contains Wine, DXMT, GLib and minimal GStreamer (all under the GNU Lesser General Public
 License, version 2.1 or later), and several libraries under the LGPL that are built with MacPorts. This archive
@@ -25,7 +25,7 @@ The source archives of the MacPorts libraries are named, with sha256 and downloa
 share/licenses/BUNDLED-PORTS.txt of every runtime, next to the commits of the ports trees that they were
 built from. GLib's two small subprojects (pcre2 10.42 and gvdb commit 0854af0fdb6d527a8d1999835ac2c5059976c210)
 are listed with their URLs and checksums in THIRD_PARTY_LICENSES.md. The files of this archive are also at
-  https://github.com/Starry-Sky-Federation/ssf-play-lgpl-sources   (tag v1.4.1)
+  https://github.com/Starry-Sky-Federation/ssf-play-lgpl-sources   (tag v1.4.2)
 
 Building
   You need an Apple Silicon Mac with Rosetta 2, a full Xcode with its Metal toolchain, and meson, ninja and
