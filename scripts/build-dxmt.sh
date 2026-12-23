@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build DXMT (https://github.com/3Shain/dxmt) from source: Direct3D 10/11 on Metal, as Wine builtin DLLs.
 #
-# DXMT has published no release since v0.80, so the revision packaged here is built from the main branch.
+# Built from source at a pinned release tag / commit (currently v0.81).
 # The result has the layout of a DXMT release archive and goes to <work>/build/dxmt, where
 # the packaging step (it is not among the published build scripts) takes it from:
 #   x86_64-windows/  d3d11.dll dxgi.dll d3d10core.dll winemetal.dll nvapi64.dll nvngx.dll
@@ -82,10 +82,10 @@ no_whitespace "$WORK"
 /bin/mkdir -p "$WORK"
 
 # The revision to build. A full commit hash pins the content of the source tree.
-#   fb4515681daefb789a4d0f403c4bdbca88f3b3de = v0.80-247-gfb45156, main branch, 2026-10-01
+#   ca4f7fb1865e8b5bf4e09026ed1763898b2e6709 = v0.81, 2026-12-08
 # To move to a newer DXMT: run the stages with DXMT_REF=<commit of the main branch, or a release tag>,
 # test the result in a game, then change the default here and the date and description above it.
-DXMT_REF="${DXMT_REF:-fb4515681daefb789a4d0f403c4bdbca88f3b3de}"
+DXMT_REF="${DXMT_REF:-ca4f7fb1865e8b5bf4e09026ed1763898b2e6709}"
 DXMT_URL="https://github.com/3Shain/dxmt"
 # DXMT's shader converter writes Metal's shader bitcode with LLVM's own bitcode writer, and that format is
 # tied to the LLVM release: it has to be LLVM 15.
